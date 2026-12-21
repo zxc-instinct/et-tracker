@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хронология эпизодов</title>
+</head>
+<body style="margin:0">
+<div class="et-root" id="et-root">
+<style>
+.et-root{
+  --p:#2a2a2c;--c:#333336;--b:#444447;--t:#f0ece8;--m:#a9a5a0;
+  --pe:#f2c9a2;--peD:#e0a96d;--in:#1f1f21;
+  --fa:#4f7a8a;--al:#a889c4;--fr:#8ec5dc;--cl:#6aa87a;
+  font:14px/1.5 Verdana,Geneva,Tahoma,sans-serif;color:#1e1c1e;
+  text-transform:lowercase;padding:24px 16px;border-radius:12px;
+  max-width:1100px;margin:0 auto;box-sizing:border-box;background:transparent;
+}
+.et-root *{box-sizing:border-box}
+.et-root h1{margin:0 0 6px;font:600 22px Verdana,sans-serif;text-align:center;
+  color:#1e1c1e;text-transform:uppercase}
+.et-root .st{display:flex;gap:28px;justify-content:center;text-align:center;
+  margin-bottom:18px;flex-wrap:wrap}
+.et-root .sv{font:600 22px Verdana,sans-serif;line-height:1;color:var(--p)}
+.et-root .sv.fa{color:var(--fa)}.et-root .sv.al{color:var(--al)}
+.et-root .sv.fr{color:var(--fr)}.et-root .sv.cl{color:var(--cl)}
+.et-root .sl{font-size:11px;letter-spacing:.6px;color:#6b625c;margin-top:4px}
+.et-root .tb{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.et-root button{border:1px solid var(--b);background:var(--p);color:var(--t);
+  padding:8px 14px;border-radius:6px;font-size:13px;font-family:inherit;
+  cursor:pointer;transition:background .15s}
+.et-root button:hover{background:#3a3a3d}
+.et-root button.pr{background:var(--peD);color:#1e1c1e;border-color:var(--peD);font-weight:600}
+.et-root button.pr:hover{background:#d29552}
+.et-root button:disabled{opacity:.5;cursor:wait}
+.et-root .fd{display:flex;align-items:flex-end;flex-wrap:wrap;margin:0;padding:0;
+  position:relative;z-index:1}
+.et-root .f{padding:8px 16px;border:1px solid var(--b);border-bottom:none;
+  border-radius:10px 10px 0 0;background:#3a3a3d;color:var(--t);font-size:13px;
+  cursor:pointer;user-select:none;margin-right:4px;position:relative;top:1px;
+  transition:background .15s}
+.et-root .f:hover{background:#454548}
+.et-root .f.on{background:var(--c);color:var(--pe);font-weight:600;
+  border-bottom:1px solid var(--c);margin-bottom:-1px;z-index:2}
+.et-root .bd{border:1px solid var(--b);border-radius:0 10px 10px 10px;
+  background:var(--c);padding:16px;color:var(--t);position:relative;
+  z-index:0;min-height:250px}
+.et-root .pn{background:var(--p);border:1px solid var(--b);border-radius:10px;
+  padding:16px;color:var(--t);margin-bottom:14px}
+.et-root .pn h2{margin:0 0 10px;font-size:13px;letter-spacing:.8px;
+  color:var(--t);text-align:center}
+.et-root input[type=text],.et-root input[type=date],.et-root select{width:100%;
+  padding:9px 12px;border:1px solid var(--b);border-radius:6px;background:var(--in);
+  color:var(--t);font-size:13px;font-family:inherit}
+.et-root input:focus,.et-root select:focus{outline:none;border-color:var(--peD)}
+.et-root select{background:#d9d9d9;color:#1e1c1e;border-color:#bfbfbf}
+.et-root select option{background:#d9d9d9;color:#1e1c1e}
+.et-root input[type=date]{color-scheme:dark}
+.et-root input[type=date]::-webkit-calendar-picker-indicator{
+  filter:invert(1) brightness(2) contrast(1.2);cursor:pointer;opacity:1}
+.et-root .ls{display:flex;flex-wrap:wrap;gap:8px}
+.et-root .ch{display:inline-flex;align-items:center;padding:6px 12px;
+  border-radius:999px;background:#3a3a3d;border:1px solid var(--b);
+  font-size:12px;color:var(--t);cursor:pointer;user-select:none}
+.et-root .ch:hover{background:#454548}
+.et-root .ch.fl{outline:2px solid var(--pe);outline-offset:1px}
+.et-root .cd{background:var(--c);border:1px solid var(--b);border-radius:10px;
+  padding:16px;margin-bottom:12px;color:var(--t)}
+.et-root .cd.tn{border-color:var(--pe);box-shadow:0 0 0 1px rgba(242,201,162,.6)}
+.et-root .tp{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.et-root .tl{margin:0 0 4px;font:600 17px Verdana,sans-serif;color:var(--t)}
+.et-root .tl a{color:var(--t);text-decoration:none;border-bottom:1px dashed transparent}
+.et-root .tl a:hover{color:var(--pe);border-bottom-color:var(--pe)}
+.et-root .tl a::after{content:" ↗";font-size:12px;color:var(--m)}
+.et-root .tg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.et-root .tg span{font-size:11px;letter-spacing:.5px;padding:2px 8px;border-radius:999px;
+  font-weight:600;cursor:pointer;user-select:none}
+.et-root .tg span.on{box-shadow:0 0 0 2px var(--pe)}
+.et-root .tg .fn{background:#f0e2d0;color:#6b5426;border:1px solid #d9c9a6}
+.et-root .tg .al{background:#e6d5ee;color:#5e4673;border:1px solid #cdb7dc}
+.et-root .tg .fa{background:#d6e9ef;color:#3f6577;border:1px solid #b7d5df}
+.et-root .tg .fr{background:#d6ecf5;color:#3f7d99;border:1px solid #b7dbe8}
+.et-root .tg .cl{background:#d6efdc;color:#3f7a4f;border:1px solid #b7dfc2}
+.et-root .ac{display:flex;gap:6px;flex-shrink:0}
+.et-root .ac button{padding:6px 12px;font-size:12px}
+.et-root .mt{font-size:12px;color:var(--m)}
+.et-root .mt strong{color:var(--t)}
+.et-root .mt .sd{color:#ff5b5b;font-weight:700}
+.et-root .fb{display:none;align-items:center;gap:10px;margin-bottom:12px;
+  padding:10px 14px;background:var(--p);border:1px solid var(--b);
+  border-radius:8px;font-size:12px;color:var(--m)}
+.et-root .fb.on{display:flex}
+.et-root .fb .vl{color:var(--pe);font-weight:600}
+.et-root .fb button{margin-left:auto;padding:4px 10px;font-size:11px}
+.et-root .em{padding:28px;text-align:center;color:var(--m);font-size:13px;
+  background:var(--p);border:1px dashed var(--b);border-radius:10px}
+.et-root #et-list{max-height:none;overflow:visible;padding-right:0}
+.et-root #et-list.sc{max-height:710px;overflow-y:auto;padding-right:8px;
+  scrollbar-color:var(--peD) #2a2a2c;scrollbar-width:thin}
+.et-root #et-list.sc::-webkit-scrollbar{width:8px}
+.et-root #et-list.sc::-webkit-scrollbar-track{background:#2a2a2c;border-radius:8px}
+.et-root #et-list.sc::-webkit-scrollbar-thumb{background:var(--peD);border-radius:8px}
+.et-root .mb{position:fixed;inset:0;background:rgba(15,15,17,.6);display:none;
+  align-items:center;justify-content:center;padding:16px;z-index:99999}
+.et-root .mb.on{display:flex}
+.et-root .md{background:var(--p);border:1px solid var(--b);border-radius:12px;
+  padding:20px;width:100%;max-width:460px;color:var(--t);
+  box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.et-root .md h3{margin:0 0 14px;font:600 17px Verdana,sans-serif;color:var(--t)}
+.et-root .md label{display:block;font-size:12px;color:var(--m);margin-bottom:6px}
+.et-root .md input,.et-root .md select{margin-bottom:12px}
+.et-root .ma{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.et-root .ts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:var(--peD);color:#1e1c1e;padding:10px 16px;border-radius:8px;
+  font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:100000}
+.et-root .ts.on{opacity:1}
+.et-root .ld{padding:28px;text-align:center;color:var(--m);font-size:13px}
+@media(max-width:720px){.et-root .st{gap:20px}}
+</style>
+
+<h1>ХРОНОЛОГИЯ ЭПИЗОДОВ</h1>
+<div class="st">
+  <div><div class="sv fa" id="et-sF">0</div><div class="sl">✦ Фандом ✦</div></div>
+  <div><div class="sv al" id="et-sA">0</div><div class="sl">✦ Альтернатива ✦</div></div>
+  <div><div class="sv fr" id="et-sZ">0</div><div class="sl">✦ Заморожено ✦</div></div>
+  <div><div class="sv cl" id="et-sC">0</div><div class="sl">✦ Закрыто ✦</div></div>
+  <div><div class="sv" id="et-sT">0</div><div class="sl">✦ Всего эпизодов ✦</div></div>
+</div>
+<div class="tb">
+  <button class="pr" id="et-new">✦ создать эпизод</button>
+  <button id="et-ref">✦ обновить</button>
+</div>
+<div class="pn">
+  <h2>✦ в главных ролях:</h2>
+  <div class="ls" id="et-au"></div>
+</div>
+<div class="fd" id="et-fd"></div>
+<div class="bd">
+  <div class="fb" id="et-fb">
+    <span>Фильтр:</span><span class="vl" id="et-fv"></span>
+    <button id="et-fc">✦ Сбросить</button>
+  </div>
+  <div class="ld" id="et-ld">загрузка эпизодов…</div>
+  <div id="et-list"></div>
+  <div class="em" id="et-empty" style="display:none">эпизодов пока нет</div>
+</div>
+
+<div class="mb" id="et-mb"><div class="md">
+  <h3 id="et-mt">✦ Новый эпизод</h3>
+  <label>Название</label><input type="text" id="et-ti">
+  <label>Ссылка</label><input type="text" id="et-lk" placeholder="https://...">
+  <label>Фандом</label><input type="text" id="et-fa" placeholder="Jujutsu Kaisen">
+  <label>Хэштег</label>
+  <select id="et-tg">
+    <option value="alternativa">#альтернатива</option>
+    <option value="fandom">#фандом</option>
+    <option value="frozen">#заморожено</option>
+    <option value="closed">#закрыто</option>
+  </select>
+  <label>Авторы (через запятую)</label><input type="text" id="et-au2">
+  <label>Кто ходил последним</label><input type="text" id="et-la">
+  <label>Дата</label><input type="date" id="et-dt">
+  <div class="ma">
+    <button id="et-cn">✦ Отмена</button>
+    <button class="pr" id="et-sv">✦ Сохранить</button>
+  </div>
+</div></div>
+<div class="ts" id="et-ts"></div>
+</div>
+
+<script>
+(function(){
+  if(window.__ET__)return; window.__ET__=1;
+
+  // ====== НАСТРОЙКА ======
+  const API = "https://script.google.com/macros/s/AKfycbxiSU-gHVPm76bThQboKFtbyFdP3jSUUfyUro6Ki-D3-vmO97gffjKwQBCxEjpeMLaAwA/exec";
+  const SECRET = ""; // если задали в Code.gs — впишите тот же
+
+  const R=document.getElementById("et-root"); if(!R)return;
+  const $=id=>R.querySelector("#"+id);
+  const TAGS=["fandom","frozen","closed"];
+  const LBL={fandom:"#фандом",frozen:"#заморожено",closed:"#закрыто",alternativa:"#альтернатива"};
+  let S={episodes:[]},eid=null,flt=null,fld=null,auf=null,loading=false;
+
+  // ====== УТИЛИТЫ ======
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+  const ts=m=>{const t=$("et-ts");t.textContent=m;t.classList.add("on");
+    clearTimeout(ts.t);ts.t=setTimeout(()=>t.classList.remove("on"),2500);};
+  const n=s=>(s||"").trim().toLowerCase();
+  const tn=t=>TAGS.includes(t)?t:"alternativa";
+  const tl=t=>LBL[tn(t)];
+  const hr=u=>{u=(u||"").trim();return u?(/^https?:\/\//i.test(u)?u:"https://"+u.replace(/^www\./i,"")):"";};
+  const fm=d=>{if(!d)return"—";const x=new Date(d+"T00:00:00");
+    return isNaN(x)?d:x.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});};
+  const stale=d=>{
+    if(!d)return false;const[y,m,x]=d.split("-").map(Number);const p=new Date(y,m-1,x);
+    if(isNaN(p))return false;const n2=new Date();
+    const l=new Date(n2.getFullYear(),n2.getMonth()-3,n2.getDate());
+    if(l.getDate()!==n2.getDate())l.setDate(0);
+    return p<l&&p<new Date(n2.getFullYear(),n2.getMonth(),n2.getDate());
+  };
+
+  // ====== СЕТЬ ======
+  async function load(){
+    const r = await fetch(API+"?t="+Date.now(),{redirect:"follow"});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const j = await r.json();
+    if(j.error) throw new Error(j.error);
+    return j.episodes||[];
+  }
+  async function push(payload){
+    const body = JSON.stringify({...payload, secret:SECRET});
+    const r = await fetch(API,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body, redirect:"follow"
+    });
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const j = await r.json();
+    if(j.error) throw new Error(j.error);
+    return j;
+  }
+  async function refresh(silent){
+    if(loading)return; loading=true;
+    $("et-ld").style.display="block";
+    $("et-ld").textContent="загрузка эпизодов…";
+    try{
+      S.episodes = await load();
+      $("et-ld").style.display="none";
+      render();
+      if(!silent) ts("Обновлено");
+    }catch(e){
+      $("et-ld").style.display="block";
+      $("et-ld").textContent="не удалось загрузить: "+e.message;
+      console.warn(e);
+    }finally{ loading=false; }
+  }
+
+  // ====== ФИЛЬТРЫ ======
+  const setAF=name=>{
+    auf=(auf!==null&&n(auf)===n(name))?null:name;
+    ts(auf?"Показаны эпизоды: "+auf:"Фильтр по автору снят");
+    rList();rAu();rFb();
+  };
+  const setF=f=>{
+    if(f&&flt&&flt.type===f.type&&n(flt.value)===n(f.value)){flt=null;ts("Фильтр сброшен");}
+    else if(f){flt=f;ts("Фильтр: "+f.value);}else flt=null;
+    render();
+  };
+  const ok=e=>{
+    if(fld!==null&&n(e.fandomName)!==n(fld))return false;
+    if(auf!==null&&!e.authors.some(a=>n(a)===n(auf)))return false;
+    if(!flt)return true;
+    return flt.type==="tag"?tn(e.tag)===flt.value:n(e.fandomName)===n(flt.value);
+  };
+
+  // ====== РЕНДЕР ======
+  const rFb=()=>{
+    const b=$("et-fb"),p=[];
+    if(auf!==null)p.push("автор: "+auf);
+    if(flt)p.push(flt.type==="tag"?tl(flt.value):"#"+flt.value);
+    b.classList.toggle("on",!!p.length);
+    $("et-fv").textContent=p.join(" · ");
+  };
+  const rFd=()=>{
+    const box=$("et-fd");box.innerHTML="";
+    const seen=new Set(),names=[];
+    S.episodes.forEach(e=>{const f=(e.fandomName||"").trim();
+      if(f&&!seen.has(n(f))){seen.add(n(f));names.push(f);}});
+    names.sort((a,b)=>a.localeCompare(b));
+    const add=(t,v)=>{
+      const d=el("div","f"+(fld===v||(v!==null&&fld!==null&&n(fld)===n(v))?" on":""),t);
+      d.onclick=()=>{fld=v;rFd();rList();};
+      box.appendChild(d);
+    };
+    add("Все",null);names.forEach(f=>add(f,f));
+  };
+  const rSt=()=>{
+    const c=t=>S.episodes.filter(e=>tn(e.tag)===t).length;
+    $("et-sT").textContent=S.episodes.length;
+    ["A:alternativa","F:fandom","Z:frozen","C:closed"].forEach(p=>{
+      const[i,t]=p.split(":");$("et-s"+i).textContent=c(t);
+    });
+  };
+  const rAu=()=>{
+    const box=$("et-au");box.innerHTML="";
+    const all=new Set();
+    S.episodes.forEach(e=>e.authors.forEach(a=>all.add(a.trim())));
+    if(!all.size){const s=el("span","","Авторов пока нет");s.style.fontSize="12px";box.appendChild(s);return;}
+    [...all].sort((a,b)=>a.localeCompare(b)).forEach(a=>{
+      const c=el("span","ch"+(auf!==null&&n(auf)===n(a)?" fl":""),a);
+      c.title="Показать эпизоды с этим автором";c.onclick=()=>setAF(a);box.appendChild(c);
+    });
+  };
+  const rList=()=>{
+    const box=$("et-list");box.innerHTML="";
+    const eps=S.episodes.filter(ok).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    $("et-empty").style.display=eps.length?"none":"block";
+    box.classList.toggle("sc",eps.length>=3);
+    eps.forEach(e=>{
+      const c=el("div","cd");
+      const top=el("div","tp"),tw=el("div"),h=el("h3","tl");
+      if(e.link&&e.link.trim()){const a=el("a",null,e.title);a.href=hr(e.link);
+        a.target="_blank";a.rel="noopener";h.appendChild(a);}else h.textContent=e.title;
+      tw.appendChild(h);
+      const tg=el("div","tg");
+      if(e.fandomName&&e.fandomName.trim()){
+        const t=el("span","fn","#"+e.fandomName.trim());
+        if(flt&&flt.type==="fandom"&&n(flt.value)===n(e.fandomName))t.classList.add("on");
+        t.onclick=()=>setF({type:"fandom",value:e.fandomName.trim()});tg.appendChild(t);
+      }
+      const nt=tn(e.tag),t2=el("span",nt,tl(nt));
+      if(flt&&flt.type==="tag"&&flt.value===nt)t2.classList.add("on");
+      t2.onclick=()=>setF({type:"tag",value:nt});tg.appendChild(t2);
+      tw.appendChild(tg);top.appendChild(tw);
+      const ac=el("div","ac"),bE=el("button",null,"Изменить"),bD=el("button",null,"Удалить");
+      bE.onclick=()=>openM(e.id);
+      bD.onclick=async()=>{
+        if(!confirm("Удалить эпизод «"+e.title+"»?"))return;
+        try{
+          await push({action:"delete",id:e.id});
+          S.episodes=S.episodes.filter(x=>x.id!==e.id);
+          render(); ts("Эпизод удалён");
+        }catch(err){ ts("Ошибка: "+err.message); }
+      };
+      ac.append(bE,bD);top.appendChild(ac);c.appendChild(top);
+      const ar=el("div","ls");ar.style.marginBottom="10px";
+      e.authors.forEach(a=>{const ch=el("span","ch",a);ar.appendChild(ch);});
+      c.appendChild(ar);
+      const m=el("div","mt"),ds=el("span",null,fm(e.date));
+      if(stale(e.date))ds.classList.add("sd");
+      m.append("последний пост — ",el("strong",null,e.last||"—")," · ",ds);
+      c.appendChild(m);box.appendChild(c);
+    });
+  };
+  const render=()=>{rSt();rAu();rFd();rList();rFb();};
+
+  // ====== МОДАЛКА ======
+  const openM=id=>{
+    eid=id;
+    if(id){
+      const e=S.episodes.find(x=>x.id===id);if(!e)return;
+      $("et-mt").textContent="Изменить эпизод";
+      $("et-ti").value=e.title;$("et-lk").value=e.link||"";
+      $("et-fa").value=e.fandomName||"";$("et-tg").value=tn(e.tag);
+      $("et-au2").value=e.authors.join(", ");
+      $("et-la").value=e.last||"";$("et-dt").value=e.date||"";
+    }else{
+      $("et-mt").textContent="Новый эпизод";
+      $("et-ti").value="";$("et-lk").value="";$("et-fa").value="";
+      $("et-tg").value="alternativa";
+      $("et-au2").value="";$("et-la").value="";
+      $("et-dt").value=new Date().toISOString().slice(0,10);
+    }
+    $("et-mb").classList.add("on");
+  };
+  const closeM=()=>{$("et-mb").classList.remove("on");eid=null;};
+  const saveM=async()=>{
+    const title=$("et-ti").value.trim(),link=$("et-lk").value.trim();
+    const fandomName=$("et-fa").value.trim(),tag=tn($("et-tg").value);
+    const last=$("et-la").value.trim(),date=$("et-dt").value;
+    const authors=$("et-au2").value.split(",").map(s=>s.trim()).filter(Boolean);
+    if(!title)return ts("Введите название эпизода");
+    if(!authors.length)return ts("Укажите хотя бы одного автора");
+    const was=!!eid;
+    const ep = eid
+      ? Object.assign({}, S.episodes.find(x=>x.id===eid),
+          {title,link,fandomName,tag,authors,last:last||authors.at(-1),date})
+      : {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+          title,link,fandomName,tag,authors,last:last||authors.at(-1),date};
+    $("et-sv").disabled = true;
+    try{
+      await push({episode:ep});
+      if(was){
+        const i=S.episodes.findIndex(x=>x.id===eid);
+        if(i>=0) S.episodes[i]=ep;
+      } else S.episodes.unshift(ep);
+      closeM(); render();
+      ts(was?"Эпизод обновлён":"Эпизод добавлен");
+    }catch(err){ ts("Ошибка: "+err.message); }
+    finally{ $("et-sv").disabled = false; }
+  };
+
+  // ====== ОБРАБОТЧИКИ ======
+  $("et-new").onclick=()=>openM();
+  $("et-cn").onclick=closeM;
+  $("et-sv").onclick=saveM;
+  $("et-mb").onclick=e=>{if(e.target.id==="et-mb")closeM();};
+  $("et-fc").onclick=()=>{flt=null;auf=null;rList();rAu();rFb();ts("Фильтр сброшен");};
+  $("et-ref").onclick=()=>refresh(false);
+
+  // автовысота для iframe
+  const sendH=()=>{try{parent.postMessage({h:document.body.scrollHeight+40},"*");}catch{}};
+  if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);
+  addEventListener("load",sendH);
+
+  // ====== СТАРТ ======
+  refresh(true);
+})();
+</script>
+</body>
+</html>

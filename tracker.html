@@ -173,8 +173,9 @@
   if(window.__ET__)return; window.__ET__=1;
 
   // ====== НАСТРОЙКА ======
-  const API = "https://script.google.com/macros/s/AKfycbwRyO-6II9uiIs8nBvJPdkotTtx-PApkvB-Ul-oiG2WH1LBHvpqdpNrsTBBIXLdrKuXEw/exec";
-  const SECRET = ""; // если задали в Code.gs — впишите тот же
+  // ВАЖНО: вставьте сюда АКТУАЛЬНЫЙ URL из Apps Script (тот, что в браузере возвращает {"episodes":[]})
+  const API = "https://script.google.com/macros/s/AKfycbxiSU-gHVPm76bThQboKFtbyFdP3jSUUfyUro6Ki-D3-vmO97gffjKwQBCxEjpeMLaAwA/exec";
+  const SECRET = "";
 
   const R=document.getElementById("et-root"); if(!R)return;
   const $=id=>R.querySelector("#"+id);
@@ -200,40 +201,61 @@
     return p<l&&p<new Date(n2.getFullYear(),n2.getMonth(),n2.getDate());
   };
 
-  // ====== СЕТЬ ======
-  async function load(){
-    const r = await fetch(API+"?t="+Date.now(),{redirect:"follow"});
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    const j = await r.json();
-    if(j.error) throw new Error(j.error);
-    return j.episodes||[];
+  // ====== СЕТЬ (JSONP — обход CORS) ======
+  function jsonpLoad(cb){
+    const name = "__et_cb_" + Date.now();
+    const s = document.createElement("script");
+    const cleanup = ()=>{ delete window[name]; s.remove(); };
+    window[name] = (data)=>{ cleanup(); cb(data); };
+    s.onerror = ()=>{ cleanup(); cb(null, "network error"); };
+    s.src = API + "?callback=" + name + "&t=" + Date.now();
+    document.body.appendChild(s);
+    setTimeout(()=>{ if(window[name]){ cleanup(); cb(null, "timeout"); } }, 12000);
   }
+
+  // запись (POST) — через форму с target="_blank" (не блокируется CORS)
+  // или через fetch с mode:"no-cors" — ответ не читаем, но запрос доходит.
   async function push(payload){
     const body = JSON.stringify({...payload, secret:SECRET});
-    const r = await fetch(API,{
-      method:"POST",
-      headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body, redirect:"follow"
-    });
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    const j = await r.json();
-    if(j.error) throw new Error(j.error);
-    return j;
+    // вариант 1: fetch no-cors (запрос доходит, ответ не читаем)
+    try {
+      await fetch(API, {
+        method:"POST",
+        mode:"no-cors",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body
+      });
+      return {ok:true, noCors:true};
+    } catch(e){
+      // вариант 2: скрытая форма (фолбэк)
+      const f = document.createElement("form");
+      f.method="POST"; f.action=API; f.target="et_frame_"+Date.now();
+      f.style.display="none";
+      const inp = document.createElement("input");
+      inp.name="d"; inp.value=body; f.appendChild(inp);
+      document.body.appendChild(f); f.submit();
+      setTimeout(()=>f.remove(), 3000);
+      return {ok:true, viaForm:true};
+    }
   }
-  async function refresh(silent){
+
+  // ====== ЗАГРУЗКА ======
+  function refresh(silent){
     if(loading)return; loading=true;
     $("et-ld").style.display="block";
     $("et-ld").textContent="загрузка эпизодов…";
-    try{
-      S.episodes = await load();
+    jsonpLoad((data, err)=>{
+      loading=false;
+      if(err || !data){
+        $("et-ld").style.display="block";
+        $("et-ld").textContent="не удалось загрузить: " + (err||"ошибка ответа");
+        return;
+      }
+      S.episodes = data.episodes || [];
       $("et-ld").style.display="none";
       render();
       if(!silent) ts("Обновлено");
-    }catch(e){
-      $("et-ld").style.display="block";
-      $("et-ld").textContent="не удалось загрузить: "+e.message;
-      console.warn(e);
-    }finally{ loading=false; }
+    });
   }
 
   // ====== ФИЛЬТРЫ ======
